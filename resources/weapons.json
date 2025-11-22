@@ -1,0 +1,7 @@
+{
+  "pistol": { "ammo": 200, "max_ammo": 200, "fire_rate": 250, "damage": 20 },
+  "shotgun": { "ammo": 50, "max_ammo": 50, "fire_rate": 600, "damage": 80 },
+  "machinegun": { "ammo": 200, "max_ammo": 200, "fire_rate": 90, "damage": 15 },
+  "rocket_launcher": { "ammo": 10, "max_ammo": 10, "fire_rate": 1000, "damage": 200 },
+  "chainsaw": { "ammo": 100, "max_ammo": 100, "fire_rate": 300, "damage": 120 }
+}

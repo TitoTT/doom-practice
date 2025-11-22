@@ -16,11 +16,41 @@ class ObjectRenderer:
         self.digits = dict(zip(map(str, range(11)), self.digit_images))
         self.game_over_image = self.get_texture('resources/textures/game_over.png', RES)
         self.win_image = self.get_texture('resources/textures/win.png', RES)
+        # HUD
+        self.font_hud = pg.font.Font(None, 36)
+        self.font_flash = pg.font.Font(None, 48)
 
     def draw(self):
         self.draw_background()
         self.render_game_objects()
         self.draw_player_health()
+
+    def draw_weapon_hud(self):
+        """Dibuja nombre del arma y munición en el HUD, y efecto visual al cambiar arma."""
+        if not hasattr(self.game, 'weapon'):
+            return
+
+        weapon = self.game.weapon
+        name = weapon.current_weapon.upper()
+        ammo = weapon.ammo
+        max_ammo = weapon.weapons_stats.get(weapon.current_weapon, {}).get('max_ammo', 0)
+
+        # Texto arma
+        text = f"{name}  {ammo}/{max_ammo}"
+        surf = self.font_hud.render(text, True, (255, 255, 255))
+        rect = surf.get_rect()
+        rect.topleft = (20, HEIGHT - 50)
+        self.screen.blit(surf, rect)
+
+        # Flash al cambiar arma
+        try:
+            time_now = pg.time.get_ticks()
+            if getattr(weapon, 'flash_until', 0) > time_now:
+                flash_surf = self.font_flash.render(weapon.flash_text, True, (255, 200, 0))
+                flash_rect = flash_surf.get_rect(center=(HALF_WIDTH, HEIGHT - 120))
+                self.screen.blit(flash_surf, flash_rect)
+        except Exception:
+            pass
 
     def win(self):
         self.screen.blit(self.win_image, (0, 0))

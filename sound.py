@@ -13,6 +13,23 @@ class Sound:
         try:
             pg.mixer.init()
             self.shotgun = pg.mixer.Sound(self.path + 'shotgun.wav')
+            # cargar sonidos por arma si existen
+            try:
+                self.pistol = pg.mixer.Sound(self.path + 'pistol.wav')
+            except Exception:
+                self.pistol = self.shotgun
+            try:
+                self.machinegun = pg.mixer.Sound(self.path + 'machinegun.wav')
+            except Exception:
+                self.machinegun = self.shotgun
+            try:
+                self.rocket = pg.mixer.Sound(self.path + 'rocket.wav')
+            except Exception:
+                self.rocket = self.shotgun
+            try:
+                self.chainsaw = pg.mixer.Sound(self.path + 'chainsaw.wav')
+            except Exception:
+                self.chainsaw = _NullSound()
             self.npc_pain = pg.mixer.Sound(self.path + 'npc_pain.wav')
             self.npc_death = pg.mixer.Sound(self.path + 'npc_death.wav')
             self.npc_shot = pg.mixer.Sound(self.path + 'npc_attack.wav')
@@ -69,6 +86,27 @@ class Sound:
             if hasattr(self, 'shotgun'):
                 try:
                     self.shotgun.set_volume(0.9 * weapons * general)
+                except Exception:
+                    pass
+            if hasattr(self, 'pistol'):
+                try:
+                    self.pistol.set_volume(0.9 * weapons * general)
+                except Exception:
+                    pass
+            if hasattr(self, 'machinegun'):
+                try:
+                    self.machinegun.set_volume(0.9 * weapons * general)
+                except Exception:
+                    pass
+            if hasattr(self, 'rocket'):
+                try:
+                    self.rocket.set_volume(0.9 * weapons * general)
+                except Exception:
+                    pass
+            if hasattr(self, 'chainsaw'):
+                try:
+                    # motosierra uso sonidos más bajos
+                    self.chainsaw.set_volume(0.7 * weapons * general)
                 except Exception:
                     pass
             if hasattr(self, 'player_pain'):

@@ -34,6 +34,12 @@ class Player:
             self.game.new_game()
 
     def get_damage(self, damage):
+        try:
+            # Si el jugador sostiene la motosierra, recibe 50% menos daño
+            if hasattr(self.game, 'weapon') and self.game.weapon.current_weapon == 'chainsaw' and getattr(self.game.weapon, 'is_firing', False):
+                damage = int(damage * 0.5)
+        except Exception:
+            pass
         self.health -= damage
         self.game.object_renderer.player_damage()
         self.game.sound.player_pain.play()

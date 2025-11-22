@@ -149,6 +149,12 @@ class Game:
         if self.game_state == 'playing' and not self.paused:
             # actualizar jugador
             self.player.update()
+            # Actualizar estado del arma (disparo continuo y animaciones) ANTES de raycasting
+            if hasattr(self, 'weapon') and self.weapon:
+                try:
+                    self.weapon.update()
+                except Exception:
+                    pass
 
             # Raycast para paredes
             self.raycasting.ray_cast()
@@ -199,6 +205,11 @@ class Game:
         if self.game_state == 'playing':
             self.object_renderer.draw()
             self.weapon.draw()
+            # HUD del arma
+            try:
+                self.object_renderer.draw_weapon_hud()
+            except Exception:
+                pass
             
             # Dibujar jugadores en red
             if self.multiplayer and self.lan_client:
@@ -249,12 +260,34 @@ class Game:
                     self.change_map(3)
                 elif event.key == pg.K_F4 and self.game_state == 'playing':
                     self.change_map(4)
+                # Cambio de arma con teclas 1-5
+                weapon_keys = {
+                    pg.K_1: 'pistol',
+                    pg.K_2: 'shotgun',
+                    pg.K_3: 'machinegun',
+                    pg.K_4: 'rocket_launcher',
+                    pg.K_5: 'chainsaw'
+                }
+                if event.key in weapon_keys and self.game_state == 'playing':
+                    desired = weapon_keys[event.key]
+                    if hasattr(self, 'weapon'):
+                        switched = self.weapon.switch_weapon(desired)
+                        if switched:
+                            print(f"Arma cambiada a: {desired}")
             # Disparo con ratón (botón izquierdo)
             if event.type == pg.MOUSEBUTTONDOWN and self.game_state == 'playing':
-                if event.button == 1 and hasattr(self, 'weapon') and self.weapon.can_shoot():
-                    self.weapon.shoot()
-                    if self.multiplayer and self.lan_client:
-                        self.lan_client.send_shoot(self.player.pos)
+                if event.button == 1 and hasattr(self, 'weapon'):
+                    # empezar a sostener el disparo
+                    self.weapon.set_firing(True)
+                    # disparo inmediato en el primer clic (si puede)
+                    if self.weapon.can_shoot():
+                        self.weapon.shoot()
+                        if self.multiplayer and self.lan_client:
+                            self.lan_client.send_shoot(self.player.pos)
+            if event.type == pg.MOUSEBUTTONUP and self.game_state == 'playing':
+                if event.button == 1 and hasattr(self, 'weapon'):
+                    # dejar de sostener el disparo
+                    self.weapon.set_firing(False)
 
     def change_map(self, map_id):
         """Cambia al mapa especificado"""
